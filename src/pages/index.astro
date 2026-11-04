@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+const posts = await getCollection('blog');
+posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const recent = posts.slice(0, 5);
+---
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maxgao | 高旭的技术笔记</title>
+    <meta name="description" content="高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。" />
+    <link rel="canonical" href={new URL('/', Astro.site)} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+  </head>
+  <body>
+    <main>
+      <h1>Maxgao</h1>
+      <p>高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。</p>
+      <nav>
+        <a href="/blog">博客</a> · <a href="/docs">文档</a> · <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <h2>最近</h2>
+      <ul>
+        {recent.map((p) => {
+          const d = p.data.date;
+          const u = `/blog/${p.data.url_path}`;
+          return <li><a href={u}>{p.data.title}</a></li>;
+        })}
+      </ul>
+    </main>
+  </body>
+</html>

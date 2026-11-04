@@ -1,0 +1,35 @@
+---
+// docs 页：用 url_path 保真大小写（/docs/Java/JAVA-17）
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({
+    params: { path: entry.data.url_path },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'docs'> };
+const { Content } = await render(entry);
+const url = `/docs/${entry.data.url_path}`;
+---
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{entry.data.title} | Maxgao</title>
+    <link rel="canonical" href={new URL(url, Astro.site)} />
+    <link rel="alternate" type="text/markdown" href={`${url}.md`} />
+  </head>
+  <body>
+    <main>
+      <article>
+        <h1>{entry.data.title}</h1>
+        <Content />
+      </article>
+    </main>
+  </body>
+</html>

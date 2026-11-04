@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+const docs = await getCollection('docs');
+docs.sort((a, b) => a.data.url_path.localeCompare(b.data.url_path));
+---
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>文档 | Maxgao</title>
+    <link rel="canonical" href={new URL('/docs', Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <h1>文档</h1>
+      <ul>
+        {docs.map((d) => (
+          <li><a href={`/docs/${d.data.url_path}`}>{d.data.title}</a></li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>

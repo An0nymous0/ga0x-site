@@ -1,0 +1,30 @@
+---
+// 替代 Docusaurus @theme/Tabs
+// 用原生 <details> 实现，零 JS，符合 Astro 零 JS 目标
+interface Props {
+  groupId?: string;
+  values?: string;
+  defaultValue?: string;
+  className?: string;
+}
+const { className = '' } = Astro.props;
+---
+<div class={`tabs ${className}`} data-tabs>
+  <slot />
+</div>
+
+<style>
+  .tabs { margin: 1rem 0; }
+  .tabs :global(.tab-item) {
+    border: 1px solid var(--border, #ddd);
+    border-radius: 6px;
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+  }
+  .tabs :global(.tab-item > summary) {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .tabs :global(.tab-item > summary::-webkit-details-marker) { display: none; }
+</style>

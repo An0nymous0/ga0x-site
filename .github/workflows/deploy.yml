@@ -4,18 +4,16 @@ on:
   push:
     branches:
       - main
-    # 只跳过纯工程文件：这些文件不参与站点构建，改动它们不需要重新发布。
+    # 与 Docusaurus 版同一套过滤：纯工程文件不改变站点产物，不必重新发布。
     # 注意 GitHub 的 glob 语义：'*' 不跨斜杠，跨目录必须用 '**'。
-    # 判断依据是「是否产出 build/ 变化」：
+    # 判断依据是「是否产出 dist/ 变化」：
     #   CLAUDE.md / GLOSSARY.md / README.md  —— agent 与开发者文档，不进站点
     #   openspec/                            —— 规格驱动开发的制品
-    #   scripts/                             —— 本地工具（ghpages_sim.py 等）
+    #   scripts/                             —— 本地工具（含 .md 出口生成脚本）
     #   .claude/                             —— Claude Code 的 skills 与 commands
     #   .worktreeinclude                     —— Orca worktree 继承清单
     #   .gitignore / .gitattributes / .editorconfig —— 版本控制与编辑约定
     #   .idea/ .vscode/                      —— IDE 配置
-    # 一旦某次 push 同时改了上面这些和 blog/docs/src/static 等，workflow 照常触发
-    # （paths-ignore 只在「全部改动文件都命中」时才跳过）。
     paths-ignore:
       - 'CLAUDE.md'
       - 'GLOSSARY.md'
@@ -38,13 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        #fix https://github.com/facebook/docusaurus/issues/2798#issuecomment-636602951
-        with:
-          fetch-depth: 0
+
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          # Astro 7.x 要求 Node >= 22.23.4；原来的 .nvmrc 是 20，不能沿用
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
@@ -52,18 +49,11 @@ jobs:
       - name: Build website
         run: pnpm build
 
-      # Popular action to deploy to GitHub Pages:
-      # Docs: https://github.com/peaceiris/actions-gh-pages#%EF%B8%8F-docusaurus
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Build output to publish to the `gh-pages` branch:
-          publish_dir: ./build
-          # The following lines assign commit authorship to the official
-          # GH-Actions bot for deploys to `gh-pages` branch:
-          # https://github.com/actions/checkout/issues/13#issuecomment-724415212
-          # The GH actions bot is used by default if you didn't specify the two fields.
-          # You can swap them out with your own user credentials.
+          # Astro 的产物目录是 dist/（Docusaurus 是 build/）
+          publish_dir: ./dist
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com

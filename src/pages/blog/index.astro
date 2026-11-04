@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+const posts = await getCollection('blog');
+posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>博客 | Maxgao</title>
+    <meta name="description" content="高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。" />
+    <link rel="canonical" href={new URL('/blog', Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <h1>博客</h1>
+      <ul>
+        {posts.map((p) => {
+          const d = p.data.date;
+          const u = `/blog/${p.data.url_path}`;
+          return (
+            <li>
+              <a href={u}>{p.data.title}</a>
+              <time datetime={d.toISOString().slice(0,10)}> {d.toISOString().slice(0,10)}</time>
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  </body>
+</html>

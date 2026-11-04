@@ -1,0 +1,215 @@
+{
+  "blog": [
+    {
+      "slug": "consistent-hash",
+      "date": "2020-07-27",
+      "title": "了解一致性哈希",
+      "src": "blog/2020-07-27-consistent-hash"
+    },
+    {
+      "slug": "centos7-install-nfs",
+      "date": "2020-07-28",
+      "title": "CentOS 7 下 yum 安装和配置 NFS",
+      "src": "blog/2020-07-28-centos7-install-nfs.md"
+    },
+    {
+      "slug": "rest-api-design",
+      "date": "2020-07-31",
+      "title": "优秀的 REST API 设计指南",
+      "src": "blog/2020-07-31-rest-api-design"
+    },
+    {
+      "slug": "jetbrains-crack",
+      "date": "2021-11-01",
+      "title": "JetBrains全系列软件激活教程",
+      "src": "blog/2021-11-01-jetbrains-crack"
+    },
+    {
+      "slug": "graalvm-damaged-error",
+      "date": "2021-11-03",
+      "title": "graalvm 在 macOS Catalina 上提示无法验证开发人员警告问题",
+      "src": "blog/2021-11-03-graalvm-damaged-error"
+    },
+    {
+      "slug": "lettuce-error-noauth",
+      "date": "2021-11-23",
+      "title": "Redis lettuce驱动连接出现 NOAUTH Authentication required.",
+      "src": "blog/2021-11-23-lettuce-error-noauth.md"
+    },
+    {
+      "slug": "ncdu-tools",
+      "date": "2022-06-28",
+      "title": "ncdu 磁盘分析查看工具使用",
+      "src": "blog/2022-06-28-ncdu-tools"
+    },
+    {
+      "slug": "add-comments-to-docusaurus",
+      "date": "2022-07-12",
+      "title": "在 Docusaurus 中添加评论系统",
+      "src": "blog/2022-07-12-add-comments-to-docusaurus.md"
+    },
+    {
+      "slug": "cto-manage",
+      "date": "2022-07-14",
+      "title": "今天很多 CTO 都是被干掉的，因为他没有成就业务",
+      "src": "blog/2022-07-14-cto-manage.md"
+    },
+    {
+      "slug": "JavaVM-FATAL-Failed-to-load-the-jvm-library",
+      "date": "2022-09-21",
+      "title": "JavaVM FATAL: Failed to load the jvm library",
+      "src": "blog/2022-09-21-JavaVM-FATAL-Failed-to-load-the-jvm-library.md"
+    },
+    {
+      "slug": "macOS-Failed-to-run-java-gui",
+      "date": "2022-09-26",
+      "title": "macOS运行Java GUI程序提示缺少字体或提示运行失败问题解决",
+      "src": "blog/2022-09-26-macOS-Failed-to-run-java-gui.md"
+    },
+    {
+      "slug": "how-to-manage-multiple-java-versions-on-mac",
+      "date": "2022-09-29",
+      "title": "macOS管理多个Java JDK 版本",
+      "src": "blog/2022-09-29-how-to-manage-multiple-java-versions-on-mac.md"
+    },
+    {
+      "slug": "register-openai",
+      "date": "2023-02-02",
+      "title": "注册ChatGPT 教你解决地区问题",
+      "src": "blog/2023-02-02-register-openai"
+    },
+    {
+      "slug": "install-subconverter",
+      "date": "2023-03-07",
+      "title": "订阅转换服务 subconverter 后端搭建，支持 Clash、ss、Quantumult 等等等",
+      "src": "blog/2023-03-07-install-subconverter"
+    },
+    {
+      "slug": "mongo-authentication-failed",
+      "date": "2023-03-16",
+      "title": "解决 MongoDB 驱动提示 not authorized 的问题",
+      "src": "blog/2023-03-16-mongo-authentication-failed"
+    },
+    {
+      "slug": "claude-2",
+      "date": "2023-08-03",
+      "title": "Claude 2.0 注册指南 - 免费使用 ChatGPT(GPT-4) 替代工具! AI 领域新晋选手值得一试",
+      "src": "blog/2023-08-03-claude-2"
+    },
+    {
+      "slug": "kubernetes-domain-accesses-externalip-error",
+      "date": "2023-12-18",
+      "title": "Kubernetes 集群容器内访问域名的 对应的EXTERNAL-IP 不通问题",
+      "src": "blog/2023-12-18-kubernetes-domain-accesses-externalip-error.md"
+    },
+    {
+      "slug": "helm-prometheus-operator-servicemonitor-podmonitor-not-work",
+      "date": "2024-04-04",
+      "title": "helm prometheus-operator ServiceMonitor 和 PodMonitor 不能在其他名称空间中工作",
+      "src": "blog/2024-04-04-helm-prometheus-operator-servicemonitor-podmonitor-not-work.md"
+    }
+  ],
+  "docs": [
+    {
+      "path": "intro",
+      "title": "intro"
+    },
+    {
+      "path": "Java/JAVA-11",
+      "title": "JAVA 11 特性"
+    },
+    {
+      "path": "Java/JAVA-17",
+      "title": "JAVA 17 特性"
+    },
+    {
+      "path": "Java/JAVA-21",
+      "title": "JAVA 21 特性"
+    },
+    {
+      "path": "Java/JAVA-8",
+      "title": "JAVA 8 特性"
+    },
+    {
+      "path": "Java/JAVA-9",
+      "title": "JAVA 9 特性"
+    },
+    {
+      "path": "Java/JVM/parent-delegation",
+      "title": "JVM - 双亲委派"
+    },
+    {
+      "path": "Java/spring-security/authenticationManager-and-authenticationProvider",
+      "title": "Spring Security - AuthenticationManager 和 AuthenticationProvider"
+    },
+    {
+      "path": "Java/spring-security/spring-security-cors",
+      "title": "Spring Security - 在Spring Security中正确配置CORS跨域"
+    },
+    {
+      "path": "Java/gradle/gradle-publish-a-java-library-to-a-maven-private-repository",
+      "title": "Gradle - Gradle 打包并上传到私服以及如何配置依赖"
+    },
+    {
+      "path": "Java/base/oop",
+      "title": "Java 基础 - 面向对象"
+    },
+    {
+      "path": "Java/base/whichjdk",
+      "title": "我应该使用哪个版本的 JDK？"
+    },
+    {
+      "path": "Java/spring/global-error-handler-in-a-spring-boot",
+      "title": "Spring Boot 常用异常错误处理方式"
+    },
+    {
+      "path": "Java/spring/spring-boot-valid",
+      "title": "Spring Boot - SpringBoot 常用参数校验技巧"
+    },
+    {
+      "path": "AI/ai-awesome",
+      "title": "AI Awesome"
+    },
+    {
+      "path": "Linux/IPMICFG-setting",
+      "title": "IPMICFG常用命令及安装"
+    },
+    {
+      "path": "Linux/test-io",
+      "title": "在 Linux 上测试硬盘IO读写速度"
+    },
+    {
+      "path": "kubernetes/cert-manager-istio-ingress-gateway",
+      "title": "Kubernetes 使用 cert-manager 集成 istio gateway 实现 ACME 颁发的永久免费TLS HTTPS 证书"
+    },
+    {
+      "path": "kubernetes/kubeadm-install-k8s",
+      "title": "CentOS9 kubeadm 安装 K8s(containerd)"
+    },
+    {
+      "path": "kubernetes/local-debugging",
+      "title": "kubernetes 在本地开发和调试服务"
+    },
+    {
+      "path": "kubernetes/prometheus-k8s-monitor",
+      "title": "使用 Prometheus 监控 K8s 中的应用程序"
+    },
+    {
+      "path": "front-end/css-awesome",
+      "title": "CSS Awesome"
+    },
+    {
+      "path": "front-end/css-class-library",
+      "title": "前端CSS类库"
+    },
+    {
+      "path": "front-end/js-class-library",
+      "title": "前端JS类库"
+    },
+    {
+      "path": "front-end/tailwindcss-resource",
+      "title": "Tailwind CSS 资源推荐"
+    }
+  ],
+  "warnings": []
+}

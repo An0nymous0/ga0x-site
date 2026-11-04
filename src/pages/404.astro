@@ -1,0 +1,22 @@
+---
+// 404 页面：与 Docusaurus 行为对齐
+import { getCollection } from 'astro:content';
+---
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>页面未找到 | Maxgao</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      <p>这个页面不存在。</p>
+      <nav>
+        <a href="/">首页</a> · <a href="/blog">博客</a> · <a href="/docs">文档</a>
+      </nav>
+    </main>
+  </body>
+</html>

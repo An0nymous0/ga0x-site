@@ -1,0 +1,16 @@
+---
+// 替代 Docusaurus @theme/TabItem
+interface Props {
+  value?: string;
+  label: string;
+  default?: boolean;
+  [key: string]: any;
+}
+const { label, default: isDefault } = Astro.props;
+---
+<details class="tab-item" open={isDefault}>
+  <summary>{label}</summary>
+  <div class="tab-body">
+    <slot />
+  </div>
+</details>
