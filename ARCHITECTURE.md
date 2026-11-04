@@ -122,6 +122,17 @@ Astro 的 `glob()` loader 会把 collection entry id **全部转小写**。因�
 - 保留 frontmatter（`title`/`date`/`tags` 至少三项）
 - Content-Type: `text/markdown; charset=utf-8`
 
+### 3.3 搜索索引范围
+
+搜索索引**只含内容页**（blog 18 + docs 25 = 43 页）。
+
+- 正文容器必须带 `data-pagefind-body`
+- 导航 `<header>` 与页脚 `<footer>` 必须带 `data-pagefind-ignore`
+- 首页 `/`、列表页 `/blog` `/docs`、搜索页 `/search` 一律 `indexable={false}`，不进索引
+- 依据：Pagefind 默认索引整个 `<body>`，不设限会把导航词（如"笔记"）和页脚词（如备案号）索引进去，导致搜索结果里出现所有页面的噪音
+
+验收口径：构建日志中 `Indexed N pages` 的 N 必须等于内容页总数（当前 43）。
+
 ### 3.2 llms.txt 要求
 
 - 一级标题站点名 + 一句描述

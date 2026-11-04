@@ -19,7 +19,7 @@ const keys = [...groups.keys()].sort((a, b) => {
   return a.localeCompare(b);
 });
 ---
-<BaseLayout title="笔记" canonical="/docs">
+<BaseLayout title="笔记" canonical="/docs" indexable={false}>
   <h1>笔记</h1>
   <p class="lead">共 {docs.length} 篇。按主题分组。</p>
 

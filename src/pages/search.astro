@@ -2,10 +2,10 @@
 // 搜索页 —— Pagefind（ARCHITECTURE §4.6：不使用 Algolia）
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="搜索" canonical="/search">
+<BaseLayout title="搜索" canonical="/search" indexable={false}>
   <h1>搜索</h1>
 
-  <div id="search"></div>
+  <div id="search" data-pagefind-ignore></div>
   <noscript>
     <p>搜索需要启用 JavaScript。也可以直接浏览 <a href="/blog">文章</a> 或 <a href="/docs">笔记</a>。</p>
   </noscript>

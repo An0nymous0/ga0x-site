@@ -5,11 +5,14 @@ interface Props {
   title: string;
   description?: string;
   canonical?: string;
+  /** false = 该页不参与搜索索引（首页/列表页/搜索页这类导航页） */
+  indexable?: boolean;
 }
 const {
   title,
   description = '高旭（Maxgao）的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。',
   canonical,
+  indexable = true,
 } = Astro.props;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
@@ -32,7 +35,8 @@ const isDocs = path.startsWith('/docs');
     <meta property="og:image" content={new URL('/img/social-card.jpg', Astro.site)} />
   </head>
   <body>
-    <header class="site-header">
+    <!-- data-pagefind-ignore：导航不参与搜索索引 -->
+    <header class="site-header" data-pagefind-ignore>
       <a class="brand" href="/">Maxgao</a>
       <nav>
         <a href="/docs" class:list={[{ active: isDocs }]}>笔记</a>
@@ -41,11 +45,12 @@ const isDocs = path.startsWith('/docs');
       </nav>
     </header>
 
-    <main>
+    <!-- data-pagefind-body：只有正文进索引；导航页(indexable=false)不进索引 -->
+    <main data-pagefind-body={indexable ? '' : undefined} data-pagefind-ignore={indexable ? undefined : ''}>
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-pagefind-ignore>
       <p>
         Copyright © {year} Maxgao ·
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备19047090号</a>
