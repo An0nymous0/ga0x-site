@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(npx -y pnpm@10.34.9 *)",
+      "Bash(pnpm *)",
+      "Bash(node *)",
+      "Bash(python3 scripts/*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "Bash(curl -s http://127.0.0.1:*)",
+      "Bash(curl -s http://localhost:*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(.mcp.json)",
+      "Bash(git push*)",
+      "Bash(rm -rf /*)",
+      "Bash(npm install*)",
+      "Bash(yarn *)"
+    ]
+  }
+}
