@@ -1,32 +1,61 @@
 ---
 import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
 const posts = await getCollection('blog');
 posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// 按年份分组
+const byYear = new Map();
+for (const p of posts) {
+  const y = p.data.date.getUTCFullYear();
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y).push(p);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
-<!DOCTYPE html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>博客 | Maxgao</title>
-    <meta name="description" content="高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。" />
-    <link rel="canonical" href={new URL('/blog', Astro.site)} />
-  </head>
-  <body>
-    <main>
-      <h1>博客</h1>
-      <ul>
-        {posts.map((p) => {
-          const d = p.data.date;
-          const u = `/blog/${p.data.url_path}`;
+<BaseLayout title="文章" canonical="/blog">
+  <h1>文章</h1>
+  <p class="lead">共 {posts.length} 篇。按发布时间倒序。</p>
+
+  {years.map((y) => (
+    <section class="year">
+      <h2>{y}</h2>
+      <ul class="post-list">
+        {byYear.get(y).map((p) => {
+          const d = p.data.date.toISOString().slice(0, 10);
           return (
             <li>
-              <a href={u}>{p.data.title}</a>
-              <time datetime={d.toISOString().slice(0,10)}> {d.toISOString().slice(0,10)}</time>
+              <time datetime={d}>{d.slice(5)}</time>
+              <a href={`/blog/${p.data.url_path}`}>{p.data.title}</a>
             </li>
           );
         })}
       </ul>
-    </main>
-  </body>
-</html>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .lead { color: var(--fg-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .year { margin-bottom: 2rem; }
+  .year h2 { font-size: 1.2rem; color: var(--fg-muted); border: none; margin-bottom: 1rem; }
+  .post-list { list-style: none; padding: 0; margin: 0; }
+  .post-list li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-list li:last-child { border-bottom: none; }
+  .post-list time {
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    width: 3.5rem;
+  }
+  .post-list a { text-decoration: none; }
+  .post-list a:hover { text-decoration: underline; }
+</style>

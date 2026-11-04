@@ -1,7 +1,8 @@
 ---
-// docs 页：用 url_path 保真大小写（/docs/Java/JAVA-17）
+// docs 页 —— ARCHITECTURE §1.2（大小写必须原样保留）
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs');
@@ -12,24 +13,69 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props as { entry: CollectionEntry<'docs'> };
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const url = `/docs/${entry.data.url_path}`;
+
+const all = (await getCollection('docs')).sort((a, b) =>
+  a.data.url_path.localeCompare(b.data.url_path)
+);
+const idx = all.findIndex((e) => e.data.url_path === entry.data.url_path);
+const prev = idx > 0 ? all[idx - 1] : null;
+const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
 ---
-<!DOCTYPE html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{entry.data.title} | Maxgao</title>
-    <link rel="canonical" href={new URL(url, Astro.site)} />
-    <link rel="alternate" type="text/markdown" href={`${url}.md`} />
-  </head>
-  <body>
-    <main>
-      <article>
-        <h1>{entry.data.title}</h1>
-        <Content />
-      </article>
-    </main>
-  </body>
-</html>
+<BaseLayout title={entry.data.title} description={entry.data.title} canonical={url}>
+  <article>
+    <header class="doc-head">
+      <p class="crumb"><a href="/docs">笔记</a> / {entry.data.url_path}</p>
+      <h1>{entry.data.title}</h1>
+    </header>
+
+    {headings.length > 1 && (
+      <nav class="toc">
+        <p class="toc-title">本页目录</p>
+        <ul>
+          {headings.filter((h) => h.depth <= 3).map((h) => (
+            <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="pager">
+      {prev ? <a class="prev" href={`/docs/${prev.data.url_path}`}>← {prev.data.title}</a> : <span />}
+      {next ? <a class="next" href={`/docs/${next.data.url_path}`}>{next.data.title} →</a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .doc-head { margin-bottom: 1.5rem; }
+  .crumb { color: var(--fg-muted); font-size: 0.85rem; margin: 0 0 .5rem; }
+  .crumb a { color: var(--fg-muted); }
+  .toc {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+  }
+  .toc-title { font-weight: 600; margin: 0 0 .4rem; font-size: 0.85rem; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: .2rem 0; }
+  .toc .d3 { padding-left: 1rem; }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .pager .next { text-align: right; }
+</style>

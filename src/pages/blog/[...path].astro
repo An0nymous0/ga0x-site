@@ -1,7 +1,8 @@
 ---
-// blog 文章页：用 url_path 保真（glob loader 会 lowercase id，不能直接用）
+// blog 文章页 —— ARCHITECTURE §1.1
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -15,24 +16,43 @@ const { post } = Astro.props as { post: CollectionEntry<'blog'> };
 const { Content } = await render(post);
 const url = `/blog/${post.data.url_path}`;
 const d = post.data.date;
+const dateStr = d.toISOString().slice(0, 10);
 ---
-<!DOCTYPE html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{post.data.title} | Maxgao</title>
-    <meta name="description" content={post.data.title} />
-    <link rel="canonical" href={new URL(url, Astro.site)} />
-    <link rel="alternate" type="text/markdown" href={`${url}.md`} />
-  </head>
-  <body>
-    <main>
-      <article>
-        <h1>{post.data.title}</h1>
-        <p><time datetime={d.toISOString().slice(0,10)}>{d.toISOString().slice(0,10)}</time></p>
-        <Content />
-      </article>
-    </main>
-  </body>
-</html>
+<BaseLayout title={post.data.title} description={post.data.title} canonical={url}>
+  <article>
+    <header class="post-head">
+      <h1>{post.data.title}</h1>
+      <p class="meta">
+        <time datetime={dateStr}>{dateStr}</time>
+        {post.data.tags.length > 0 && (
+          <span class="tags">
+            {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+          </span>
+        )}
+      </p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-head { margin-bottom: 2rem; }
+  .meta {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.05rem 0.6rem;
+    font-size: 0.8rem;
+  }
+</style>

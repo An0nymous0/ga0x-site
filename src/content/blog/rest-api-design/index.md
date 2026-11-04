@@ -5,7 +5,7 @@ date: 2020-07-31
 tags: [REST, API, 设计]
 ---
 
-:::warning 转载声明
+:::warning[转载声明]
 
 本文转载自 **卡拉搜索** 技术博客，原文作者为卡拉搜索团队，**非本人原创**。
 原文链接：[kalasearch.cn/blog](https://kalasearch.cn/blog/what-is-api)

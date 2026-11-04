@@ -1,0 +1,48 @@
+---
+// 搜索页 —— Pagefind（ARCHITECTURE §4.6：不使用 Algolia）
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="搜索" canonical="/search">
+  <h1>搜索</h1>
+
+  <div id="search"></div>
+  <noscript>
+    <p>搜索需要启用 JavaScript。也可以直接浏览 <a href="/blog">文章</a> 或 <a href="/docs">笔记</a>。</p>
+  </noscript>
+</BaseLayout>
+
+<!-- Pagefind UI：构建后由 pagefind 生成静态资源 -->
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script src="/pagefind/pagefind-ui.js" is:inline></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (window.PagefindUI) {
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '搜索文章和笔记…',
+          zero_results: '没有找到「[SEARCH_TERM]」',
+          many_results: '找到 [COUNT] 条结果',
+          one_result: '找到 1 条结果',
+          searching: '搜索中…',
+        },
+      });
+    } else {
+      document.getElementById('search').innerHTML =
+        '<p>搜索索引未生成。请在构建后访问。</p>';
+    }
+  });
+</script>
+
+<style>
+  :global(.pagefind-ui) {
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--fg);
+    --pagefind-ui-background: var(--bg);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--bg-subtle);
+    --pagefind-ui-font: inherit;
+  }
+</style>

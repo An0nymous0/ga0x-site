@@ -1,24 +1,47 @@
 ---
 import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
 const docs = await getCollection('docs');
 docs.sort((a, b) => a.data.url_path.localeCompare(b.data.url_path));
+
+// 按一级目录分组
+const groups = new Map();
+for (const d of docs) {
+  const parts = d.data.url_path.split('/');
+  const key = parts.length > 1 ? parts[0] : '其它';
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(d);
+}
+const keys = [...groups.keys()].sort((a, b) => {
+  if (a === '其它') return 1;
+  if (b === '其它') return -1;
+  return a.localeCompare(b);
+});
 ---
-<!DOCTYPE html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>文档 | Maxgao</title>
-    <link rel="canonical" href={new URL('/docs', Astro.site)} />
-  </head>
-  <body>
-    <main>
-      <h1>文档</h1>
+<BaseLayout title="笔记" canonical="/docs">
+  <h1>笔记</h1>
+  <p class="lead">共 {docs.length} 篇。按主题分组。</p>
+
+  {keys.map((k) => (
+    <section class="group">
+      <h2>{k}</h2>
       <ul>
-        {docs.map((d) => (
+        {groups.get(k).map((d) => (
           <li><a href={`/docs/${d.data.url_path}`}>{d.data.title}</a></li>
         ))}
       </ul>
-    </main>
-  </body>
-</html>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .lead { color: var(--fg-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .group { margin-bottom: 2rem; }
+  .group h2 { font-size: 1.2rem; color: var(--fg-muted); border: none; margin-bottom: .75rem; }
+  .group ul { list-style: none; padding: 0; margin: 0; }
+  .group li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+  .group li:last-child { border-bottom: none; }
+  .group a { text-decoration: none; }
+  .group a:hover { text-decoration: underline; }
+</style>

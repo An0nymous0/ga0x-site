@@ -1,34 +1,103 @@
 ---
 import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
 const posts = await getCollection('blog');
+const docs = await getCollection('docs');
 posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const recent = posts.slice(0, 5);
+const recent = posts.slice(0, 6);
+
+// 笔记按主题取前几篇
+const docGroups = new Map();
+for (const d of docs) {
+  const parts = d.data.url_path.split('/');
+  const key = parts.length > 1 ? parts[0] : '其它';
+  if (!docGroups.has(key)) docGroups.set(key, []);
+  docGroups.get(key).push(d);
+}
 ---
-<!DOCTYPE html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Maxgao | 高旭的技术笔记</title>
-    <meta name="description" content="高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。" />
-    <link rel="canonical" href={new URL('/', Astro.site)} />
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-  </head>
-  <body>
-    <main>
-      <h1>Maxgao</h1>
-      <p>高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。</p>
-      <nav>
-        <a href="/blog">博客</a> · <a href="/docs">文档</a> · <a href="/llms.txt">llms.txt</a>
-      </nav>
-      <h2>最近</h2>
-      <ul>
-        {recent.map((p) => {
-          const d = p.data.date;
-          const u = `/blog/${p.data.url_path}`;
-          return <li><a href={u}>{p.data.title}</a></li>;
-        })}
-      </ul>
-    </main>
-  </body>
-</html>
+<BaseLayout title="Maxgao" canonical="/">
+  <section class="hero">
+    <h1>Maxgao</h1>
+    <p>高旭的技术笔记 —— Kubernetes、Java、Linux 运维实践与架构决策记录。</p>
+    <p class="counts">{posts.length} 篇文章 · {docs.length} 篇笔记</p>
+  </section>
+
+  <section>
+    <h2><a href="/blog">最近文章</a></h2>
+    <ul class="recent">
+      {recent.map((p) => {
+        const d = p.data.date.toISOString().slice(0, 10);
+        return (
+          <li>
+            <time datetime={d}>{d}</time>
+            <a href={`/blog/${p.data.url_path}`}>{p.data.title}</a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="more"><a href="/blog">全部文章 →</a></p>
+  </section>
+
+  <section>
+    <h2><a href="/docs">笔记</a></h2>
+    <div class="topics">
+      {[...docGroups.keys()].sort().map((k) => (
+        <a class="topic" href="/docs">
+          {k} <span>{docGroups.get(k).length}</span>
+        </a>
+      ))}
+    </div>
+    <p class="more"><a href="/docs">全部笔记 →</a></p>
+  </section>
+
+  <section class="ai-note">
+    <h2>给 AI 读者</h2>
+    <p>
+      本站全部内容提供 Markdown 原文：任意页面 URL 加 <code>.md</code> 即可获取。
+      完整索引见 <a href="/llms.txt">/llms.txt</a>。
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { margin-bottom: 2.5rem; }
+  .hero p { color: var(--fg-muted); margin: .5rem 0 0; }
+  .counts { font-size: 0.9rem; }
+  .recent { list-style: none; padding: 0; margin: 0; }
+  .recent li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .recent time {
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    width: 5.5rem;
+  }
+  .recent a { text-decoration: none; }
+  .recent a:hover { text-decoration: underline; }
+  .more { margin-top: .75rem; font-size: 0.9rem; }
+  .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .topic {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.35rem 0.75rem;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .topic span { color: var(--fg-muted); font-size: 0.8rem; }
+  .ai-note {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-top: 2.5rem;
+  }
+  .ai-note h2 { font-size: 1rem; border: none; margin: 0 0 .5rem; }
+  .ai-note p { margin: 0; font-size: 0.9rem; color: var(--fg-muted); }
+</style>
