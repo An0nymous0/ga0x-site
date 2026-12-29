@@ -73,7 +73,7 @@ dist/                    构建产物（gitignored）
    - §6.2 大小写严格一致
    - §6.3 `.md` 出口一一对应
    - §6.4 `llms.txt` 覆盖全量
-   - §6.5 Pages 必需文件齐全
+   - §6.5 Pages 必需文件齐全（含 `sitemap.xml`，且覆盖受保护 URL）
 3. **产物断言**：涉及页面/布局改动，必须 `grep dist/` 确认渲染结果，不能只看源码写了什么。
 4. **`git status` 干净**：`dist/`、`.astro/`、`node_modules/` 已 gitignore。
 5. **路由类改动必须过模拟器**：`python3 scripts/ghpages_sim.py dist <port>`。**不能用 `astro preview` 或 `python -m http.server` 代替** —— 两者行为都与 GitHub Pages 不符，会给出反向结论（见 GLOSSARY）。

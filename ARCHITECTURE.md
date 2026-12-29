@@ -210,7 +210,7 @@ Astro 的 `[path].md.ts` 双扩展名会被 markdown 插件/Vite 拦截，实测
 2. **大小写严格一致** —— 逐条比对原 URL 与产物 URL 的大小写
 3. **`.md` 出口一一对应** —— 每个**内容页**都有 `.md`，反之亦然。导航页（首页 `/`、列表页 `/blog`、`/docs`）不要求有 `.md`
 4. **`llms.txt` 覆盖全量** —— 条目数 == blog + docs **内容页**总数（不含导航页）
-5. **Pages 必需文件齐备** —— `.nojekyll` / `CNAME` / `404.html` / `robots.txt`
+5. **Pages 必需文件齐备** —— `.nojekyll` / `CNAME` / `404.html` / `robots.txt` / `sitemap.xml`；sitemap 必须可解析、非空、覆盖受保护 URL 且 `loc` 不带尾斜杠（根 URL 除外）
 6. **路由模拟验证** —— 用 `ghpages_sim.py` 验证，**不得用 `http.server` 或框架 serve**（二者路由语义与 GH Pages 不同，会得出相反结论）
 
 验收脚本：`scripts/verify_contract.py`

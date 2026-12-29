@@ -9,14 +9,17 @@
 
 用法：npm run build 会自动调用（见 package.json postbuild）
 """
-import os, re, shutil, sys
+import html as html_module
+import os
+import re
 
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_CONTENT = os.path.join(W, "src/content")
 DIST = os.path.join(W, "dist")
+SITE = "https://www.ga0x.com"
 
 def parse_fm(txt):
-    m = re.match(r'^---\n(.*?)\n---\n?(.*)$', txt, re.S)
+    m = re.match(r'^---\n(.*?)\n---\n?(.*)$', txt, re.DOTALL)
     if not m:
         return {}, txt
     fm = {}
@@ -43,7 +46,8 @@ for kind in ("blog", "docs"):
             if not fn.endswith((".md", ".mdx")) or not fn.startswith("index."):
                 continue
             p = os.path.join(dp, fn)
-            txt = open(p, encoding="utf-8").read()
+            with open(p, encoding="utf-8") as source:
+                txt = source.read()
             fm, body = parse_fm(txt)
             url_path = unquote(fm.get("url_path", ""))
             title = unquote(fm.get("title", ""))
@@ -61,7 +65,8 @@ for kind in ("blog", "docs"):
                 if k in fm:
                     header.append(f"{k}: {fm[k]}")
             header += ["---", ""]
-            open(out, "w", encoding="utf-8").write("\n".join(header) + body)
+            with open(out, "w", encoding="utf-8") as target:
+                target.write("\n".join(header) + body)
             written[kind] += 1
 
 print(f"[postbuild] .md 出口: blog={written['blog']} docs={written['docs']}")
@@ -82,3 +87,25 @@ if missing:
         print("   " + m)
 else:
     print("[postbuild] ✓ 所有 .md 都有对应 .html")
+
+# Sitemap 只列出可公开访问的 HTML 页面；404、搜索页和 Markdown 出口不进入 sitemap。
+html_urls = []
+for dp, _, fns in os.walk(DIST):
+    for fn in fns:
+        if not fn.endswith(".html") or fn in {"404.html", "search.html"}:
+            continue
+        rel = os.path.relpath(os.path.join(dp, fn), DIST).replace(os.sep, "/")
+        path = re.sub(r"/index\.html$", "", "/" + rel)
+        path = re.sub(r"\.html$", "", path)
+        html_urls.append(SITE if path == "/" else SITE + path)
+
+sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+]
+for url in sorted(set(html_urls)):
+    sitemap.append(f"  <url><loc>{html_module.escape(url)}</loc></url>")
+sitemap.append("</urlset>")
+with open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8") as f:
+    f.write("\n".join(sitemap) + "\n")
+print(f"[postbuild] sitemap.xml: {len(set(html_urls))} URLs")

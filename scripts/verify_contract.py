@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
@@ -119,8 +120,9 @@ def check_llms_txt(expected_count=None):
     p = os.path.join(DIST, "llms.txt")
     if not os.path.exists(p):
         return False, "llms.txt 缺失", []
-    txt = open(p, encoding="utf-8").read()
-    entries = len(re.findall(r"^- \[", txt, re.M))
+    with open(p, encoding="utf-8") as source:
+        txt = source.read()
+    entries = len(re.findall(r"^- \[", txt, re.MULTILINE))
     if expected_count is None:
         expected_count = count_content_pages()
     ok = entries == expected_count
@@ -137,11 +139,44 @@ def count_content_pages():
     return total
 
 
-def check_pages_files():
-    """§6.5 Pages 必需文件"""
-    needed = [".nojekyll", "CNAME", "404.html", "robots.txt", "index.html"]
+def check_pages_files(baseline):
+    """§6.5 Pages 必需文件与 sitemap.xml 出口"""
+    needed = [".nojekyll", "CNAME", "404.html", "robots.txt", "index.html", "sitemap.xml"]
     missing = [n for n in needed if not os.path.exists(os.path.join(DIST, n))]
-    return not missing, f"checked={len(needed)} missing={missing}", missing
+    if missing:
+        return False, f"checked={len(needed)} missing={missing}", missing
+
+    try:
+        root = ET.parse(os.path.join(DIST, "sitemap.xml")).getroot()
+        locs = [
+            element.text.strip()
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "loc" and element.text and element.text.strip()
+        ]
+    except (ET.ParseError, OSError) as exc:
+        return False, f"checked={len(needed)} sitemap_invalid={exc}", ["sitemap.xml"]
+
+    def canonical_root(url):
+        return SITE if url == SITE + "/" else url
+
+    protected = {canonical_root(u) for u in baseline if is_protected(u)}
+    sitemap_urls = {canonical_root(u) for u in locs}
+    duplicate_count = len(locs) - len(sitemap_urls)
+    trailing_slash = [
+        u for u in locs
+        if u != SITE and u.endswith("/")
+    ]
+    forbidden = [u for u in locs if u.endswith((".md", "/llms.txt", "/404"))]
+    missing_protected = sorted(protected - sitemap_urls)
+    invalid = trailing_slash + forbidden
+    ok = bool(locs) and duplicate_count == 0 and not missing_protected and not invalid
+    detail = (
+        f"checked={len(needed)} missing=[] sitemap_locs={len(locs)} "
+        f"protected_missing={len(missing_protected)} duplicates={duplicate_count} "
+        f"invalid={len(invalid)}"
+    )
+    samples = (missing_protected + invalid + ["duplicate loc"] * min(duplicate_count, 1))[:10]
+    return ok, detail, samples
 
 
 # ── 主流程 ───────────────────────────────────────────────────
@@ -167,7 +202,7 @@ def main():
     results.append(("§6.2 大小写严格一致", *check_case(baseline)))
     results.append(("§6.3 .md 出口一一对应", *check_markdown_pairs()))
     results.append(("§6.4 llms.txt 覆盖全量", *check_llms_txt()))
-    results.append(("§6.5 Pages 必需文件", *check_pages_files()))
+    results.append(("§6.5 Pages 必需文件", *check_pages_files(baseline)))
 
     print(f"\n基线：{len(baseline)} 条（受保护区 {protected_total} 条）\n")
     failed = 0

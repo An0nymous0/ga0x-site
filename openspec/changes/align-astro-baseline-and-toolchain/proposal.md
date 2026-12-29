@@ -10,7 +10,7 @@ Astro 7 已成为 `astro-migration` 分支的实际构建栈，但仓库仍保�
 - 删除已不再参与 Astro 构建的根目录旧栈 `docs/`、`blog/`、`static/`；保留 `src/content/` 作为内容真相源，旧内容可从 `main` 分支回滚。
 - 更新 `ARCHITECTURE.md` 的实现分层、实现选择、修订日期与变更记录，明确 docs 使用自建路由，不将 Starlight 写成实际实现。
 - 同步 `CLAUDE.md` 与 `GLOSSARY.md` 的命令、目录结构、Node/包管理器和旧栈状态说明。
-- 更新 `site-toolchain`、`site-search`、`site-content-integrity` 的规格 delta，使其描述当前工具链、Pagefind 本地索引和 Astro content collections + Zod 校验。
+- 更新 `site-toolchain`、`site-search`、`site-content-integrity` 的规格 delta，使其描述当前工具链、Pagefind 本地索引、Astro content collections + Zod 校验和必需的 `sitemap.xml` 出口。
 - **BREAKING（仓库内部路径）**：根目录旧栈目录不再存在；对外 URL、内容模型、Markdown 出口和页面路由保持不变。
 
 ## Capabilities

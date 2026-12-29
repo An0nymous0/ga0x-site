@@ -28,6 +28,14 @@
 - [x] 5.3 对构建产物执行必要的 `grep dist/` 断言并运行 `python3 scripts/ghpages_sim.py dist <port>`，确认旧目录删除未影响受保护 URL、页面内容和 Pages 路由
 - [x] 5.4 使用显式路径提交必要文件，提交前确认 `git status --short` 仅包含本 change 与本轮实现文件、无 `pnpm-lock.yaml` 改动、无工具缓存；不 push、不 merge、不归档
 
+## 6. Sitemap 出口修复
+
+- [x] 6.1 在现有 postbuild 脚本中生成 `dist/sitemap.xml`，从 HTML 产物生成规范 URL，排除 404 和搜索页；验证 `<loc>` 数量与受保护 URL 覆盖情况
+- [x] 6.2 扩展 `scripts/verify_contract.py` 的 §6.5，检查 sitemap 存在、XML 可解析、非空、唯一、覆盖受保护 URL，且拒绝非根尾斜杠、`.md`、`llms.txt` 和 404 条目；运行契约验收验证通过
+- [x] 6.3 做反向验证：临时删除 `dist/sitemap.xml` 后运行契约验收必须非零，再恢复文件并确认验收转绿
+- [x] 6.4 更新 `site-content-integrity` delta、`proposal.md`、`design.md`、`ARCHITECTURE.md` §6、`CLAUDE.md`、`GLOSSARY.md`，并用 `openspec validate --all --strict` 验证规格仍通过
+- [x] 6.5 运行完整 `npx -y pnpm@10.34.9 build`，检查 sitemap 产物和 GitHub Pages 模拟器路由，再以显式路径提交；确认 `git status --short` 干净
+
 ## Workflow follow-up
 
 - 变更合入主分支后再按仓库流程归档该 OpenSpec change。

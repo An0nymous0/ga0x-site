@@ -11,7 +11,7 @@ agent 开工前先查本表。**表内已拍板的决策不要再反问用户。
 | 用哪个包管理器 | pnpm `10.34.9`，CI 里 `pnpm install --frozen-lockfile` | 2026-10-29 用户拍板 |
 | 能否用 npm / yarn | 不能。仓里只有 pnpm-lock.yaml，会产生第二份锁文件 | 同上 |
 | Node 版本 | **>=22.23.4**（Astro 7 engines 硬约束）。`.nvmrc` 固定为 `22.23.4`，`package.json` 声明 `engines.node`，两个 workflow 都读取 `.nvmrc` | 2026-12-29 工具链对齐 |
-| 构建命令 | `npx -y pnpm@10.34.9 build`。链式：astro build → gen_markdown_exports → pagefind → verify_contract | 仓内现状 |
+| 构建命令 | `npx -y pnpm@10.34.9 build`。链式：astro build → gen_markdown_exports（含 sitemap.xml）→ pagefind → verify_contract | 仓内现状 |
 | 框架 | Astro 7（`^7.4.5`）。本分支只保留 `src/content/` 与 `public/` 的 Astro 实现，根目录旧 Docusaurus 目录已删除；需要回滚时从 `main` 恢复 | 2026-12-29 工具链对齐 |
 
 ## 内容

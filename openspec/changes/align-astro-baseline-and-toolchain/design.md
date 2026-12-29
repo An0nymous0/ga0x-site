@@ -40,7 +40,11 @@
 
 ### 4. 规格按行为 delta 更新
 
-`site-toolchain` 用 MODIFIED 保留版本固定和 CI 同构两条约束，并把可验证文件来源写入场景；`site-search` 用 ADDED 描述构建期本地索引和内容页范围，用 REMOVED 清除外部后端故障与凭据有效性场景；`site-content-integrity` 用 MODIFIED 把内容编译范围改为 `src/content/{docs,blog}`，保留正文 URL 的既有要求。规格不把删除目录的命令或具体脚本流程当作产品行为。
+`site-toolchain` 用 MODIFIED 保留版本固定和 CI 同构两条约束，并把可验证文件来源写入场景；`site-search` 用 ADDED 描述构建期本地索引和内容页范围，用 REMOVED 清除外部后端故障与凭据有效性场景；`site-content-integrity` 用 MODIFIED 把内容编译范围改为 `src/content/{docs,blog}`，保留正文 URL 的既有要求，并用 ADDED 固定 `sitemap.xml` 出口。规格不把删除目录的命令或具体脚本流程当作产品行为。
+
+### 6. Sitemap 生成与验收
+
+沿用 `scripts/gen_markdown_exports.py` 的 postbuild 阶段，从已经生成的 HTML 页面构造 canonical URL 并写入 `dist/sitemap.xml`，排除 `404.html` 和 `search.html`；不添加 `@astrojs/sitemap`，避免为一个静态 XML 出口引入依赖和改变现有构建链。扩展 `scripts/verify_contract.py` 的 §6.5：检查文件存在、XML 可解析、`<loc>` 非空且唯一、受保护基线全覆盖，并拒绝非根尾斜杠、`.md`、`llms.txt` 和 404 条目。
 
 ### 5. 文档日期与历史记录
 
