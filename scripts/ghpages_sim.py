@@ -48,7 +48,10 @@ class GHPagesHandler(http.server.SimpleHTTPRequestHandler):
         except OSError:
             return False
         self.send_response(status)
+        # GitHub Pages 对文本类型带 charset=utf-8；缺了浏览器会按本地编码猜，中文乱码
         ctype = self.guess_type(path)
+        if ctype.startswith("text/") and "charset=" not in ctype:
+            ctype += "; charset=utf-8"
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -96,8 +99,12 @@ class GHPagesHandler(http.server.SimpleHTTPRequestHandler):
         return self.send_error(404)
 
 
+class ThreadingTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    daemon_threads = True
+
+
 if __name__ == "__main__":
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("127.0.0.1", PORT), GHPagesHandler) as httpd:
+    with ThreadingTCPServer(("127.0.0.1", PORT), GHPagesHandler) as httpd:
         sys.stderr.write(f"GHPages-sim serving {ROOT} at http://127.0.0.1:{PORT}/\n")
         httpd.serve_forever()
