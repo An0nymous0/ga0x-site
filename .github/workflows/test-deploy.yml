@@ -6,7 +6,7 @@ on:
       - main
     # 与 deploy.yml 同一套过滤：纯工程文件不改变站点产物，不必跑构建检查。
     # 注意 GitHub 的 glob 语义：'*' 不跨斜杠，跨目录必须用 '**'。
-    # 只要 PR 里有一个文件不在下面清单内（如 blog/ docs/ src/ static/ config），检查照常跑。
+    # 只要 PR 里有一个文件不在下面清单内（如 src/ 或站点配置），检查照常跑。
     paths-ignore:
       - 'CLAUDE.md'
       - 'GLOSSARY.md'

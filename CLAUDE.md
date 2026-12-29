@@ -28,7 +28,7 @@ python3 scripts/ghpages_sim.py dist 8101
 
 **不要改 `pnpm-lock.yaml`**，除非本次变更目的就是升依赖。
 
-Node 要求 **>=22.23.4**（Astro 7 engines 约束）。本机 Node 26 可用，CI 用 22。
+Node 要求 **>=22.23.4**（Astro 7 engines 约束），根目录 `.nvmrc` 固定为 `22.23.4`，`package.json` 通过 `engines.node` 声明最低版本；本地与两个 CI workflow 均以 `.nvmrc` 为版本来源。
 
 ## 结构
 
@@ -36,16 +36,18 @@ Node 要求 **>=22.23.4**（Astro 7 engines 约束）。本机 Node 26 可用，
 ARCHITECTURE.md          站点契约（URL/内容/出口三层 + 陷阱清单 + 验收标准）—— 改站先读
 astro.config.mjs         站点配置（site/build.format/alias/remark 插件）
 src/content.config.ts    内容集合定义（blog/docs，url_path 必填）
-src/content/blog/        文章，目录名 = slug，日期在 frontmatter
-src/content/docs/        笔记，目录层级 = 技术域/主题
-src/pages/              路由：index / blog/[...path] / docs/[...path] / search / 404
-src/layouts/BaseLayout.astro  唯一布局：导航 + 页脚 + 全局样式 + 搜索入口
-src/components/          Tabs / TabItem（迁移 Docusaurus 时补的）
+src/content/blog/        文章，叶目录含 index.md 或 index.mdx，日期与 URL 在 frontmatter
+src/content/docs/        笔记，目录层级 = 技术域/主题，叶目录含 index.md 或 index.mdx
+src/pages/              自建路由：index / blog/[...path] / docs/[...path] / search / 404
+src/layouts/BaseLayout.astro  共享布局：导航 + 页脚 + 全局样式 + 搜索入口
+src/components/          Tabs / TabItem 等内容兼容组件
 plugins/                 remark 插件（admonition 渲染）
 scripts/                 gen_markdown_exports.py（postbuild 生成 .md）、verify_contract.py（契约验收）、
-                         migrate_content.py（迁移工具，一次性）
+                         migrate_content.py（一次性迁移工具）
 public/                  原样拷贝到站点根：CNAME / .nojekyll / robots.txt / docs-assets/ / img/
 dist/                    构建产物（gitignored）
+
+根目录旧 Docusaurus 的 docs/、blog/、static/ 已删除；当前内容真相源是 src/content/，静态资产真相源是 public/。
 ```
 
 **路由由 frontmatter 的 `url_path` 决定，不由文件路径决定。** 详见 ARCHITECTURE §1.3。

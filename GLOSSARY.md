@@ -10,9 +10,9 @@ agent 开工前先查本表。**表内已拍板的决策不要再反问用户。
 |---|---|---|
 | 用哪个包管理器 | pnpm `10.34.9`，CI 里 `pnpm install --frozen-lockfile` | 2026-10-29 用户拍板 |
 | 能否用 npm / yarn | 不能。仓里只有 pnpm-lock.yaml，会产生第二份锁文件 | 同上 |
-| Node 版本 | **>=22.23.4**（Astro 7 engines 硬约束）。CI 写死 `node-version: 22`，不用 `.nvmrc` | 2026-11-04 迁移实测 |
+| Node 版本 | **>=22.23.4**（Astro 7 engines 硬约束）。`.nvmrc` 固定为 `22.23.4`，`package.json` 声明 `engines.node`，两个 workflow 都读取 `.nvmrc` | 2026-12-29 工具链对齐 |
 | 构建命令 | `npx -y pnpm@10.34.9 build`。链式：astro build → gen_markdown_exports → pagefind → verify_contract | 仓内现状 |
-| 框架 | Astro 7（`^7.4.5`）。旧的 Docusaurus 实现保留在 `main` 分支，不在本分支 | 2026-11-04 迁移 |
+| 框架 | Astro 7（`^7.4.5`）。本分支只保留 `src/content/` 与 `public/` 的 Astro 实现，根目录旧 Docusaurus 目录已删除；需要回滚时从 `main` 恢复 | 2026-12-29 工具链对齐 |
 
 ## 内容
 
@@ -33,10 +33,10 @@ agent 开工前先查本表。**表内已拍板的决策不要再反问用户。
 
 | 篇目 | 问题 | 已采取措施 |
 |---|---|---|
-| `blog/2020-07-31-rest-api-design` | 转载，第一人称却是他人所写 | 顶部 `:::warning[转载声明]` + 原文链接 |
-| `blog/2021-11-01-jetbrains-crack` | 破解教程，外链把本站域名当 source 传给激活服务器 | 顶部 `:::danger[内容已失效，且不建议照做]` + 官方渠道 |
-| `blog/2023-02-02-register-openai` | 方法早已失效 | 顶部 `:::warning[时效性提示]` |
-| `blog/2023-08-03-claude-2` | Claude 2.0 时代内容 | 顶部 `:::warning[时效性提示]` |
+| `src/content/blog/rest-api-design` | 转载，第一人称却是他人所写 | 顶部 `:::warning[转载声明]` + 原文链接 |
+| `src/content/blog/jetbrains-crack` | 破解教程，外链把本站域名当 source 传给激活服务器 | 顶部 `:::danger[内容已失效，且不建议照做]` + 官方渠道 |
+| `src/content/blog/register-openai` | 方法早已失效 | 顶部 `:::warning[时效性提示]` |
+| `src/content/blog/claude-2` | Claude 2.0 时代内容 | 顶部 `:::warning[时效性提示]` |
 
 ## 搜索
 
