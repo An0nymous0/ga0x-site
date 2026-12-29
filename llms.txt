@@ -1,0 +1,54 @@
+# Maxgao
+
+> 高旭的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。
+
+每篇文章都有对应的 Markdown 原文，路径为页面 URL 加 `.md` 后缀。
+
+## 博客
+
+- [helm prometheus-operator ServiceMonitor 和 PodMonitor 不能在其他名称空间中工作](https://www.ga0x.com/blog/2024/04/04/helm-prometheus-operator-servicemonitor-podmonitor-not-work): Markdown https://www.ga0x.com/blog/2024/04/04/helm-prometheus-operator-servicemonitor-podmonitor-not-work.md
+- [Kubernetes 集群容器内访问域名的 对应的EXTERNAL-IP 不通问题](https://www.ga0x.com/blog/2023/12/18/kubernetes-domain-accesses-externalip-error): Markdown https://www.ga0x.com/blog/2023/12/18/kubernetes-domain-accesses-externalip-error.md
+- [Claude 2.0 注册指南 - 免费使用 ChatGPT(GPT-4) 替代工具! AI 领域新晋选手值得一试](https://www.ga0x.com/blog/2023/08/03/claude-2): Markdown https://www.ga0x.com/blog/2023/08/03/claude-2.md
+- [解决 MongoDB 驱动提示 not authorized 的问题](https://www.ga0x.com/blog/2023/03/16/mongo-authentication-failed): Markdown https://www.ga0x.com/blog/2023/03/16/mongo-authentication-failed.md
+- [订阅转换服务 subconverter 后端搭建，支持 Clash、ss、Quantumult 等等等](https://www.ga0x.com/blog/2023/03/07/install-subconverter): Markdown https://www.ga0x.com/blog/2023/03/07/install-subconverter.md
+- [注册ChatGPT 教你解决地区问题](https://www.ga0x.com/blog/2023/02/02/register-openai): Markdown https://www.ga0x.com/blog/2023/02/02/register-openai.md
+- [macOS管理多个Java JDK 版本](https://www.ga0x.com/blog/2022/09/29/how-to-manage-multiple-java-versions-on-mac): Markdown https://www.ga0x.com/blog/2022/09/29/how-to-manage-multiple-java-versions-on-mac.md
+- [macOS运行Java GUI程序提示缺少字体或提示运行失败问题解决](https://www.ga0x.com/blog/2022/09/26/macOS-Failed-to-run-java-gui): Markdown https://www.ga0x.com/blog/2022/09/26/macOS-Failed-to-run-java-gui.md
+- [JavaVM FATAL: Failed to load the jvm library](https://www.ga0x.com/blog/2022/09/21/JavaVM-FATAL-Failed-to-load-the-jvm-library): Markdown https://www.ga0x.com/blog/2022/09/21/JavaVM-FATAL-Failed-to-load-the-jvm-library.md
+- [今天很多 CTO 都是被干掉的，因为他没有成就业务](https://www.ga0x.com/blog/2022/07/14/cto-manage): Markdown https://www.ga0x.com/blog/2022/07/14/cto-manage.md
+- [在 Docusaurus 中添加评论系统](https://www.ga0x.com/blog/2022/07/12/add-comments-to-docusaurus): Markdown https://www.ga0x.com/blog/2022/07/12/add-comments-to-docusaurus.md
+- [ncdu 磁盘分析查看工具使用](https://www.ga0x.com/blog/2022/06/28/ncdu-tools): Markdown https://www.ga0x.com/blog/2022/06/28/ncdu-tools.md
+- [Redis lettuce驱动连接出现 NOAUTH Authentication required.](https://www.ga0x.com/blog/2021/11/23/lettuce-error-noauth): Markdown https://www.ga0x.com/blog/2021/11/23/lettuce-error-noauth.md
+- [graalvm 在 macOS Catalina 上提示无法验证开发人员警告问题](https://www.ga0x.com/blog/2021/11/03/graalvm-damaged-error): Markdown https://www.ga0x.com/blog/2021/11/03/graalvm-damaged-error.md
+- [JetBrains全系列软件激活教程](https://www.ga0x.com/blog/2021/11/01/jetbrains-crack): Markdown https://www.ga0x.com/blog/2021/11/01/jetbrains-crack.md
+- [优秀的 REST API 设计指南](https://www.ga0x.com/blog/2020/07/31/rest-api-design): Markdown https://www.ga0x.com/blog/2020/07/31/rest-api-design.md
+- [CentOS 7 下 yum 安装和配置 NFS](https://www.ga0x.com/blog/2020/07/28/centos7-install-nfs): Markdown https://www.ga0x.com/blog/2020/07/28/centos7-install-nfs.md
+- [了解一致性哈希](https://www.ga0x.com/blog/consistent-hash): Markdown https://www.ga0x.com/blog/consistent-hash.md
+
+## 文档
+
+- [AI Awesome](https://www.ga0x.com/docs/AI/ai-awesome): Markdown https://www.ga0x.com/docs/AI/ai-awesome.md
+- [CSS Awesome](https://www.ga0x.com/docs/front-end/css-awesome): Markdown https://www.ga0x.com/docs/front-end/css-awesome.md
+- [前端CSS类库](https://www.ga0x.com/docs/front-end/css-class-library): Markdown https://www.ga0x.com/docs/front-end/css-class-library.md
+- [前端JS类库](https://www.ga0x.com/docs/front-end/js-class-library): Markdown https://www.ga0x.com/docs/front-end/js-class-library.md
+- [Tailwind CSS 资源推荐](https://www.ga0x.com/docs/front-end/tailwindcss-resource): Markdown https://www.ga0x.com/docs/front-end/tailwindcss-resource.md
+- [intro](https://www.ga0x.com/docs/intro): Markdown https://www.ga0x.com/docs/intro.md
+- [Java 基础 - 面向对象](https://www.ga0x.com/docs/Java/base/oop): Markdown https://www.ga0x.com/docs/Java/base/oop.md
+- [我应该使用哪个版本的 JDK？](https://www.ga0x.com/docs/Java/base/whichjdk): Markdown https://www.ga0x.com/docs/Java/base/whichjdk.md
+- [Gradle - Gradle 打包并上传到私服以及如何配置依赖](https://www.ga0x.com/docs/Java/gradle/gradle-publish-a-java-library-to-a-maven-private-repository): Markdown https://www.ga0x.com/docs/Java/gradle/gradle-publish-a-java-library-to-a-maven-private-repository.md
+- [JAVA 11 特性](https://www.ga0x.com/docs/Java/JAVA-11): Markdown https://www.ga0x.com/docs/Java/JAVA-11.md
+- [JAVA 17 特性](https://www.ga0x.com/docs/Java/JAVA-17): Markdown https://www.ga0x.com/docs/Java/JAVA-17.md
+- [JAVA 21 特性](https://www.ga0x.com/docs/Java/JAVA-21): Markdown https://www.ga0x.com/docs/Java/JAVA-21.md
+- [JAVA 8 特性](https://www.ga0x.com/docs/Java/JAVA-8): Markdown https://www.ga0x.com/docs/Java/JAVA-8.md
+- [JAVA 9 特性](https://www.ga0x.com/docs/Java/JAVA-9): Markdown https://www.ga0x.com/docs/Java/JAVA-9.md
+- [JVM - 双亲委派](https://www.ga0x.com/docs/Java/JVM/parent-delegation): Markdown https://www.ga0x.com/docs/Java/JVM/parent-delegation.md
+- [Spring Security - AuthenticationManager 和 AuthenticationProvider](https://www.ga0x.com/docs/Java/spring-security/authenticationManager-and-authenticationProvider): Markdown https://www.ga0x.com/docs/Java/spring-security/authenticationManager-and-authenticationProvider.md
+- [Spring Security - 在Spring Security中正确配置CORS跨域](https://www.ga0x.com/docs/Java/spring-security/spring-security-cors): Markdown https://www.ga0x.com/docs/Java/spring-security/spring-security-cors.md
+- [Spring Boot 常用异常错误处理方式](https://www.ga0x.com/docs/Java/spring/global-error-handler-in-a-spring-boot): Markdown https://www.ga0x.com/docs/Java/spring/global-error-handler-in-a-spring-boot.md
+- [Spring Boot - SpringBoot 常用参数校验技巧](https://www.ga0x.com/docs/Java/spring/spring-boot-valid): Markdown https://www.ga0x.com/docs/Java/spring/spring-boot-valid.md
+- [Kubernetes 使用 cert-manager 集成 istio gateway 实现 ACME 颁发的永久免费TLS HTTPS 证书](https://www.ga0x.com/docs/kubernetes/cert-manager-istio-ingress-gateway): Markdown https://www.ga0x.com/docs/kubernetes/cert-manager-istio-ingress-gateway.md
+- [CentOS9 kubeadm 安装 K8s(containerd)](https://www.ga0x.com/docs/kubernetes/kubeadm-install-k8s): Markdown https://www.ga0x.com/docs/kubernetes/kubeadm-install-k8s.md
+- [kubernetes 在本地开发和调试服务](https://www.ga0x.com/docs/kubernetes/local-debugging): Markdown https://www.ga0x.com/docs/kubernetes/local-debugging.md
+- [使用 Prometheus 监控 K8s 中的应用程序](https://www.ga0x.com/docs/kubernetes/prometheus-k8s-monitor): Markdown https://www.ga0x.com/docs/kubernetes/prometheus-k8s-monitor.md
+- [IPMICFG常用命令及安装](https://www.ga0x.com/docs/Linux/IPMICFG-setting): Markdown https://www.ga0x.com/docs/Linux/IPMICFG-setting.md
+- [在 Linux 上测试硬盘IO读写速度](https://www.ga0x.com/docs/Linux/test-io): Markdown https://www.ga0x.com/docs/Linux/test-io.md
