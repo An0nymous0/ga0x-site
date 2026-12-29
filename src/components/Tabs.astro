@@ -14,17 +14,29 @@ const { className = '' } = Astro.props;
 </div>
 
 <style>
-  .tabs { margin: 1rem 0; }
+  .tabs { margin: 1.5rem 0; }
   .tabs :global(.tab-item) {
-    border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
     margin: 0.5rem 0;
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.9rem;
   }
   .tabs :global(.tab-item > summary) {
     cursor: pointer;
     font-weight: 600;
+    font-size: var(--fs-sm);
     list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .tabs :global(.tab-item > summary::-webkit-details-marker) { display: none; }
+  .tabs :global(.tab-item > summary::after) {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+  .tabs :global(.tab-item[open] > summary::after) { content: "−"; }
+  .tabs :global(.tab-item[open] > summary) { margin-bottom: 0.5rem; }
 </style>

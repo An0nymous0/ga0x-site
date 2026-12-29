@@ -21,7 +21,8 @@ export default defineConfig({
   site: 'https://www.ga0x.com',
   build: { format: 'file' },
   markdown: {
-    shikiConfig: { theme: 'github-dark' },
+    // 明暗双主题：Astro 输出 --shiki-light / --shiki-dark 变量，global.css 按配色切换
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
     // Docusaurus admonition (:::tip 等) -> callout，ARCHITECTURE §2.3
     remarkPlugins: [remarkDirective, remarkAdmonitions],
   },

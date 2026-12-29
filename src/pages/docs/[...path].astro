@@ -3,6 +3,8 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocTree from '../../components/DocTree.astro';
+import DocToc from '../../components/DocToc.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs');
@@ -22,60 +24,170 @@ const all = (await getCollection('docs')).sort((a, b) =>
 const idx = all.findIndex((e) => e.data.url_path === entry.data.url_path);
 const prev = idx > 0 ? all[idx - 1] : null;
 const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// 面包屑：由 url_path 分段生成，能对上已有笔记路径的段渲染为链接
+const byPath = new Map(all.map((d) => [d.data.url_path, d]));
+const segments = entry.data.url_path.split('/');
+const crumbs = segments.map((seg, i) => {
+  const prefix = segments.slice(0, i + 1).join('/');
+  return {
+    label: seg,
+    href: i < segments.length - 1 && byPath.has(prefix) ? `/docs/${prefix}` : null,
+  };
+});
 ---
 <BaseLayout title={entry.data.title} description={entry.data.title} canonical={url}>
-  <article>
-    <header class="doc-head">
-      <p class="crumb"><a href="/docs">笔记</a> / {entry.data.url_path}</p>
-      <h1>{entry.data.title}</h1>
-    </header>
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/docs">笔记</a>
+    {crumbs.map((c) => (
+      <>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        {c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
+      </>
+    ))}
+  </nav>
 
-    {headings.length > 1 && (
-      <nav class="toc">
-        <p class="toc-title">本页目录</p>
-        <ul>
-          {headings.filter((h) => h.depth <= 3).map((h) => (
-            <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
-          ))}
-        </ul>
+  <div class="doc-layout">
+    <aside class="doc-side">
+      <details class="doc-fold">
+        <summary>笔记目录</summary>
+        <DocTree docs={all} current={entry.data.url_path} />
+      </details>
+      <div class="doc-side-desktop">
+        <DocTree docs={all} current={entry.data.url_path} />
+      </div>
+    </aside>
+
+    <article class="doc-article">
+      <header class="doc-head">
+        <h1>{entry.data.title}</h1>
+      </header>
+
+      {tocHeadings.length > 0 && (
+        <details class="toc-fold">
+          <summary>本页目录</summary>
+          <DocToc headings={tocHeadings} />
+        </details>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <nav class="pager" aria-label="笔记翻页">
+        {prev ? (
+          <a class="pager-prev" href={`/docs/${prev.data.url_path}`}>
+            <span class="pager-label">← 上一篇</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        ) : <span class="pager-prev"></span>}
+        {next ? (
+          <a class="pager-next" href={`/docs/${next.data.url_path}`}>
+            <span class="pager-label">下一篇 →</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        ) : <span class="pager-next"></span>}
       </nav>
+    </article>
+
+    {tocHeadings.length > 0 && (
+      <aside class="doc-toc-aside" aria-label="本页目录">
+        <p class="toc-title">本页目录</p>
+        <DocToc headings={tocHeadings} />
+      </aside>
     )}
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    <nav class="pager">
-      {prev ? <a class="prev" href={`/docs/${prev.data.url_path}`}>← {prev.data.title}</a> : <span />}
-      {next ? <a class="next" href={`/docs/${next.data.url_path}`}>{next.data.title} →</a> : <span />}
-    </nav>
-  </article>
+  </div>
 </BaseLayout>
 
 <style>
-  .doc-head { margin-bottom: 1.5rem; }
-  .crumb { color: var(--fg-muted); font-size: 0.85rem; margin: 0 0 .5rem; }
-  .crumb a { color: var(--fg-muted); }
-  .toc {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 2rem;
-    font-size: 0.9rem;
-  }
-  .toc-title { font-weight: 600; margin: 0 0 .4rem; font-size: 0.85rem; }
-  .toc ul { list-style: none; padding: 0; margin: 0; }
-  .toc li { margin: .2rem 0; }
-  .toc .d3 { padding-left: 1rem; }
-  .pager {
+  .crumbs {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.9rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    margin-bottom: 1.25rem;
   }
-  .pager .next { text-align: right; }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumb-sep { color: var(--rule-strong); }
+
+  .doc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .doc-side-desktop,
+  .doc-toc-aside { display: none; }
+
+  .doc-fold,
+  .toc-fold {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.9rem;
+  }
+  .doc-fold summary,
+  .toc-fold summary {
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .doc-fold summary::-webkit-details-marker,
+  .toc-fold summary::-webkit-details-marker { display: none; }
+  .doc-fold summary::after,
+  .toc-fold summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted); }
+  .doc-fold[open] summary::after,
+  .toc-fold[open] summary::after { content: "−"; }
+  .doc-fold[open] summary,
+  .toc-fold[open] summary { margin-bottom: 0.6rem; }
+
+  .doc-head { margin-bottom: 1.25rem; }
+  .doc-head h1 {
+    font-family: var(--font-display);
+    font-size: var(--fs-3xl);
+    line-height: 1.22;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+  .toc-fold { margin-bottom: 1.5rem; }
+  .doc-article { min-width: 0; }
+  .doc-article .pager { margin-top: 3rem; }
+
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+  }
+
+  @media (min-width: 1080px) {
+    .doc-layout {
+      grid-template-columns: 13.5rem minmax(0, var(--prose)) 11rem;
+      justify-content: center;
+      gap: clamp(1.75rem, 3vw, 2.5rem);
+      align-items: start;
+    }
+    .doc-side-desktop { display: block; }
+    .doc-side { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; }
+    .doc-fold,
+    .toc-fold { display: none; }
+    .doc-toc-aside {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      padding-left: 0.75rem;
+      border-left: 1px solid var(--rule);
+    }
+  }
 </style>

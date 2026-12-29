@@ -1,0 +1,37 @@
+---
+// 页内目录：构建期由 render() 的 headings 生成
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+interface Props {
+  headings: Heading[];
+}
+const { headings } = Astro.props;
+---
+<ul class="toc-list">
+  {headings.map((h) => (
+    <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+  ))}
+</ul>
+
+<style>
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+  li { margin: 0; }
+  .d3 { padding-left: 0.85rem; }
+  a {
+    display: block;
+    padding: 0.22rem 0 0.22rem 0.65rem;
+    border-left: 2px solid var(--rule);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover { color: var(--fg); border-left-color: var(--rule-strong); }
+</style>

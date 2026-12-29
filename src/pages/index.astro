@@ -7,52 +7,100 @@ const docs = await getCollection('docs');
 posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const recent = posts.slice(0, 6);
 
-// 笔记按主题取前几篇
+const earliestYear = posts.length
+  ? Math.min(...posts.map((p) => p.data.date.getUTCFullYear()))
+  : new Date().getFullYear();
+
+// 写作年表：按年统计文章数
+const yearCounts = new Map();
+for (const p of posts) {
+  const y = p.data.date.getUTCFullYear();
+  yearCounts.set(y, (yearCounts.get(y) ?? 0) + 1);
+}
+const years = [...yearCounts.keys()].sort((a, b) => b - a);
+const maxYearCount = Math.max(1, ...yearCounts.values());
+
+// 笔记按一级主题分组
 const docGroups = new Map();
 for (const d of docs) {
   const parts = d.data.url_path.split('/');
-  const key = parts.length > 1 ? parts[0] : '其它';
-  if (!docGroups.has(key)) docGroups.set(key, []);
-  docGroups.get(key).push(d);
+  const key = parts.length > 1 ? parts[0] : '总览';
+  if (!docGroups.has(key)) docGroups.set(key, 0);
+  docGroups.set(key, docGroups.get(key) + 1);
 }
+const topics = [...docGroups.entries()].sort((a, b) => {
+  if (a[0] === '总览') return 1;
+  if (b[0] === '总览') return -1;
+  return a[0].localeCompare(b[0]);
+});
 ---
 <BaseLayout title="Maxgao" canonical="/" indexable={false}>
-  <section class="hero">
-    <h1>Maxgao</h1>
-    <p>高旭的技术笔记 —— Kubernetes、Java、Linux 运维实践与架构决策记录。</p>
-    <p class="counts">{posts.length} 篇文章 · {docs.length} 篇笔记</p>
+  <section class="masthead">
+    <p class="eyebrow">个人技术博客 · 自 {earliestYear} 年起</p>
+    <h1 class="name">高旭</h1>
+    <p class="latin">Maxgao</p>
+    <p class="statement">高旭（Maxgao）的技术笔记：Kubernetes、Java、Linux 运维实践与架构决策记录。</p>
+    <dl class="stats">
+      <div><dt>文章</dt><dd>{posts.length}</dd></div>
+      <div><dt>笔记</dt><dd>{docs.length}</dd></div>
+      <div><dt>起始</dt><dd>{earliestYear}</dd></div>
+    </dl>
   </section>
 
-  <section>
-    <h2><a href="/blog">最近文章</a></h2>
-    <ul class="recent">
-      {recent.map((p) => {
-        const d = p.data.date.toISOString().slice(0, 10);
+  <div class="home-grid">
+    <section class="recent" aria-labelledby="recent-title">
+      <div class="section-head">
+        <h2 id="recent-title">最近在写</h2>
+        <a href="/blog">全部文章 →</a>
+      </div>
+      <ol class="post-list">
+        {recent.map((p) => {
+          const d = p.data.date.toISOString().slice(0, 10);
+          return (
+            <li>
+              <time datetime={d}>{d.slice(0, 4)}.{d.slice(5, 7)}.{d.slice(8, 10)}</time>
+              <a href={`/blog/${p.data.url_path}`}>{p.data.title}</a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <aside class="topics" aria-labelledby="topics-title">
+      <div class="section-head">
+        <h2 id="topics-title">笔记主题</h2>
+        <a href="/docs">全部笔记 →</a>
+      </div>
+      <ul class="topic-list">
+        {topics.map(([k, n]) => (
+          <li>
+            <a href="/docs">{k}<span class="count">{n}</span></a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+
+  <section class="timeline" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">写作年表</h2>
+    <ol class="year-bars">
+      {years.map((y) => {
+        const n = yearCounts.get(y) ?? 0;
         return (
           <li>
-            <time datetime={d}>{d}</time>
-            <a href={`/blog/${p.data.url_path}`}>{p.data.title}</a>
+            <span class="year">{y}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar" style={`width:${Math.max(4, (n / maxYearCount) * 100).toFixed(1)}%`}></span>
+            </span>
+            <span class="year-count">{n} 篇</span>
           </li>
         );
       })}
-    </ul>
-    <p class="more"><a href="/blog">全部文章 →</a></p>
+    </ol>
   </section>
 
-  <section>
-    <h2><a href="/docs">笔记</a></h2>
-    <div class="topics">
-      {[...docGroups.keys()].sort().map((k) => (
-        <a class="topic" href="/docs">
-          {k} <span>{docGroups.get(k).length}</span>
-        </a>
-      ))}
-    </div>
-    <p class="more"><a href="/docs">全部笔记 →</a></p>
-  </section>
-
-  <section class="ai-note">
-    <h2>给 AI 读者</h2>
+  <section class="ai-note" aria-labelledby="ai-title">
+    <h2 id="ai-title">给 AI 读者</h2>
     <p>
       本站全部内容提供 Markdown 原文：任意页面 URL 加 <code>.md</code> 即可获取。
       完整索引见 <a href="/llms.txt">/llms.txt</a>。
@@ -61,43 +109,139 @@ for (const d of docs) {
 </BaseLayout>
 
 <style>
-  .hero { margin-bottom: 2.5rem; }
-  .hero p { color: var(--fg-muted); margin: .5rem 0 0; }
-  .counts { font-size: 0.9rem; }
-  .recent { list-style: none; padding: 0; margin: 0; }
-  .recent li {
+  .masthead {
+    padding: clamp(0.5rem, 2vw, 1.5rem) 0 clamp(2rem, 5vw, 3.25rem);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    margin: 0;
+  }
+  .latin {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0.5rem 0 0;
+  }
+  .statement {
+    max-width: 34em;
+    margin: 1.25rem 0 0;
+    color: var(--muted);
+    font-size: var(--fs-lg);
+    line-height: 1.75;
+  }
+  .stats {
     display: flex;
-    gap: 1rem;
-    align-items: baseline;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(1.5rem, 4vw, 3rem);
+    margin: 1.75rem 0 0;
   }
-  .recent time {
-    color: var(--fg-muted);
-    font-size: 0.85rem;
+  .stats div { display: flex; align-items: baseline; gap: 0.5rem; }
+  .stats dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-    width: 5.5rem;
   }
-  .recent a { text-decoration: none; }
-  .recent a:hover { text-decoration: underline; }
-  .more { margin-top: .75rem; font-size: 0.9rem; }
-  .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .topic {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.35rem 0.75rem;
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 860px) {
+    .home-grid { grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 1fr); }
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .section-head h2,
+  .timeline h2,
+  .ai-note h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .section-head a { font-size: var(--fs-sm); text-decoration: none; }
+  .section-head a:hover { text-decoration: underline; }
+
+  .post-list { list-style: none; padding: 0; margin: 0; }
+  .post-list li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .post-list li:last-child { border-bottom: none; }
+  .post-list time {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .post-list a { color: var(--fg); text-decoration: none; line-height: 1.55; }
+  .post-list a:hover { color: var(--accent); text-decoration: underline; }
+
+  .topic-list { list-style: none; padding: 0; margin: 0; }
+  .topic-list li { border-bottom: 1px solid var(--rule); }
+  .topic-list li:last-child { border-bottom: none; }
+  .topic-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    color: var(--fg);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
   }
-  .topic span { color: var(--fg-muted); font-size: 0.8rem; }
+  .topic-list a:hover { color: var(--accent); }
+  .topic-list .count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .timeline { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+  .timeline h2 { margin-bottom: 1rem; }
+  .year-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; }
+  .year-bars li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: var(--fs-sm);
+  }
+  .year-bars .year { font-family: var(--font-mono); color: var(--muted); }
+  .bar-track { height: 0.5rem; background: var(--surface); border-radius: 2px; overflow: hidden; }
+  .bar { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .year-count { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
   .ai-note {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    margin-top: 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding: 1.25rem 1.4rem;
+    background: var(--surface);
+    border-radius: var(--radius);
   }
-  .ai-note h2 { font-size: 1rem; border: none; margin: 0 0 .5rem; }
-  .ai-note p { margin: 0; font-size: 0.9rem; color: var(--fg-muted); }
+  .ai-note h2 { margin-bottom: 0.45rem; }
+  .ai-note p { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 </style>

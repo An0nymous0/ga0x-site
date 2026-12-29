@@ -3,12 +3,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="搜索" canonical="/search" indexable={false}>
-  <h1>搜索</h1>
+  <div class="search-page">
+    <header class="page-head">
+      <p class="eyebrow">搜索</p>
+      <h1>搜索</h1>
+      <p class="lead">检索全部文章与笔记。</p>
+    </header>
 
-  <div id="search" data-pagefind-ignore></div>
-  <noscript>
-    <p>搜索需要启用 JavaScript。也可以直接浏览 <a href="/blog">文章</a> 或 <a href="/docs">笔记</a>。</p>
-  </noscript>
+    <div id="search" data-pagefind-ignore></div>
+    <noscript>
+      <p>搜索需要启用 JavaScript。也可以直接浏览 <a href="/blog">文章</a> 或 <a href="/docs">笔记</a>。</p>
+    </noscript>
+  </div>
 </BaseLayout>
 
 <!-- Pagefind UI：构建后由 pagefind 生成静态资源 -->
@@ -37,12 +43,79 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </script>
 
 <style>
+  .search-page { max-width: 46rem; margin: 0 auto; }
+
   :global(.pagefind-ui) {
     --pagefind-ui-primary: var(--accent);
     --pagefind-ui-text: var(--fg);
     --pagefind-ui-background: var(--bg);
-    --pagefind-ui-border: var(--border);
-    --pagefind-ui-tag: var(--bg-subtle);
-    --pagefind-ui-font: inherit;
+    --pagefind-ui-border: var(--rule);
+    --pagefind-ui-tag: var(--surface);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: var(--font-body);
   }
+  :global(.pagefind-ui .pagefind-ui__search-input) {
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    color: var(--fg);
+    background: var(--surface);
+    border-color: var(--rule);
+    border-radius: var(--radius);
+    padding: 0.7rem 2.75rem 0.7rem 0.95rem;
+    box-shadow: none;
+  }
+  :global(.pagefind-ui .pagefind-ui__search-input:focus) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  :global(.pagefind-ui .pagefind-ui__search-clear) {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    padding: 0.5rem 0.85rem;
+  }
+  :global(.pagefind-ui .pagefind-ui__message) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    padding: 0.9rem 0;
+  }
+  :global(.pagefind-ui .pagefind-ui__result) {
+    border-top: 1px solid var(--rule);
+    padding: 1.1rem 0;
+  }
+  :global(.pagefind-ui .pagefind-ui__result-title) {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.4;
+  }
+  :global(.pagefind-ui .pagefind-ui__result-link) {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  :global(.pagefind-ui .pagefind-ui__result-link:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  :global(.pagefind-ui .pagefind-ui__result-excerpt) {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+  }
+  :global(.pagefind-ui mark) {
+    background: var(--selection);
+    color: var(--fg);
+  }
+  :global(.pagefind-ui .pagefind-ui__button) {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+  :global(.pagefind-ui .pagefind-ui__button:hover) { border-color: var(--rule-strong); }
+  :global(.pagefind-ui .pagefind-ui__result-nested) { padding-left: 1rem; }
 </style>

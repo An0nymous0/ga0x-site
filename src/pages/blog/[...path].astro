@@ -17,42 +17,88 @@ const { Content } = await render(post);
 const url = `/blog/${post.data.url_path}`;
 const d = post.data.date;
 const dateStr = d.toISOString().slice(0, 10);
+const year = d.getUTCFullYear();
+
+// 按日期倒序：idx-1 更新（下一篇），idx+1 更早（上一篇）
+const all = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const idx = all.findIndex((p) => p.data.url_path === post.data.url_path);
+const newer = idx > 0 ? all[idx - 1] : null;
+const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+
+const body = post.body ?? '';
+const chars = body.replace(/\s+/g, '').length;
+const minutes = Math.max(1, Math.ceil(chars / 400));
 ---
 <BaseLayout title={post.data.title} description={post.data.title} canonical={url}>
-  <article>
-    <header class="post-head">
+  <article class="article">
+    <header class="article-head">
+      <p class="eyebrow"><a href="/blog">文章</a> / {year}</p>
       <h1>{post.data.title}</h1>
       <p class="meta">
         <time datetime={dateStr}>{dateStr}</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 {minutes} 分钟</span>
         {post.data.tags.length > 0 && (
-          <span class="tags">
-            {post.data.tags.map((t) => <span class="tag">{t}</span>)}
-          </span>
+          <>
+            <span class="sep" aria-hidden="true">·</span>
+            <span class="tags">
+              {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+            </span>
+          </>
         )}
       </p>
     </header>
+
     <div class="prose">
       <Content />
     </div>
+
+    <footer class="article-foot">
+      <nav class="pager" aria-label="文章翻页">
+        {older ? (
+          <a class="pager-prev" href={`/blog/${older.data.url_path}`}>
+            <span class="pager-label">← 上一篇</span>
+            <span class="pager-title">{older.data.title}</span>
+          </a>
+        ) : <span class="pager-prev"></span>}
+        {newer ? (
+          <a class="pager-next" href={`/blog/${newer.data.url_path}`}>
+            <span class="pager-label">下一篇 →</span>
+            <span class="pager-title">{newer.data.title}</span>
+          </a>
+        ) : <span class="pager-next"></span>}
+      </nav>
+      <p class="back"><a href="/blog">← 返回文章列表</a></p>
+    </footer>
   </article>
 </BaseLayout>
 
 <style>
-  .post-head { margin-bottom: 2rem; }
+  .article { max-width: var(--prose); margin: 0 auto; }
+  .article-head { margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .article-head h1 {
+    font-family: var(--font-display);
+    font-size: var(--fs-3xl);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
   .meta {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
     align-items: center;
+    gap: 0.35rem 0.55rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
-  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tag {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.05rem 0.6rem;
-    font-size: 0.8rem;
-  }
+  .meta time { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  .sep { color: var(--rule-strong); }
+  .tags { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+  .article-foot { margin-top: 0.5rem; }
+  .back { margin: 1.5rem 0 0; font-size: var(--fs-sm); }
+  .back a { text-decoration: none; }
+  .back a:hover { text-decoration: underline; }
 </style>
